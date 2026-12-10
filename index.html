@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KrishiScore</title>
+<meta name="claude:search" content="KrishiScore is a farm credit score web app built on Sentinel-2 optical and Sentinel-1 radar satellite data for 60 cropland plots in Mandya, Karnataka. Pick a farm on the map to see its Farm Passport: a 300 to 900 score, reasons, eight-year crop-health curve, best loan options and a lender verification check. Switches between English, Hindi and Kannada.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+/* Styled after the GDG on Campus RVCE site: dark Material 3 surfaces, glass cards, pill controls, mono labels */
+:root{
+  --bg:#0d1017; --lowest:#080b10; --low:#141923; --cont:#1b2230; --high:#232c3d; --highest:#2c364a;
+  --panel:#141923; --ink:#edf1fa; --muted:#b7c0d2; --outline:#7e899e; --line:#313b4e;
+  --navy:#9dc0ff; --on-primary:#002d63; --pc:#133b72; --on-pc:#dce8ff; --sc:#2a364d;
+  --tc:#144428; --on-tc:#c7f3d5;
+  --green:#6dd58c; --red:#f28b82; --amber:#fbbc04; --track:#232c3d; --tint:#080b10;
+  --g-blue:#4285f4; --g-red:#ea4335; --g-yellow:#fbbc04; --g-green:#34a853;
+  --display:"Plus Jakarta Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif; --body:"Plus Jakarta Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased;
+  background:var(--bg) radial-gradient(rgba(126,137,158,.16) 1px,transparent 1.2px) 0 0/22px 22px fixed}
+::selection{background:var(--pc);color:var(--on-pc)}
+.wrap{max-width:1200px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* floating top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:inline-flex;align-items:center;gap:12px;background:rgba(35,44,61,.88);border:1px solid var(--line);border-radius:9999px;padding:8px 18px 8px 10px;backdrop-filter:blur(12px)}
+.dots{display:inline-flex;gap:4px;background:var(--lowest);border-radius:9999px;padding:6px 9px}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.brand b{display:block;font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1.1}
+.brand small{font:500 10.5px var(--mono);color:var(--muted);letter-spacing:.02em}
+/* hero */
+.hero{background:rgba(20,25,35,.55);border:1px solid var(--line);border-radius:32px;padding:30px 32px;margin-bottom:20px;backdrop-filter:blur(8px)}
+.pill-label{display:inline-flex;align-items:center;gap:8px;background:var(--high);border-radius:9999px;padding:6px 14px;font:700 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--navy)}
+.pill-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--navy)}
+h1{font:800 clamp(34px,5.4vw,56px)/1.04 var(--display);letter-spacing:-.04em;margin:16px 0 0;color:var(--ink);text-wrap:balance}
+h1 .hl{display:inline-block;background:var(--pc);color:var(--on-pc);border-radius:18px;padding:0 14px 4px;margin-top:6px}
+h1 span.s{color:var(--navy)}
+.sub{color:var(--muted);margin:14px 0 0;font-size:16.5px;max-width:62ch}
+.tracks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font:500 11.5px var(--mono);color:var(--ink)}
+.tracks span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--c)}
+h2{font:800 21px/1.25 var(--display);letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
+.label{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 20px}}
+.panel{background:rgba(20,25,35,.55);border:1px solid var(--line);border-radius:28px;padding:22px;min-width:0;backdrop-filter:blur(8px)}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+select,input{font:inherit;color:var(--ink);background:var(--lowest);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#map{width:100%;height:auto;display:block;margin-top:12px}
+#map circle{cursor:pointer}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:500 11.5px var(--mono);color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+/* passport: primary glass card */
+.passport{background:rgba(19,59,114,.28);border:1px solid var(--line);border-radius:32px;overflow:hidden}
+.ph{padding:20px 24px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph strong{font:800 24px var(--display);letter-spacing:-.03em}
+.ph small{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.ph .code{background:var(--lowest);border-radius:9999px;padding:6px 14px;font-size:12.5px}
+.pbody{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;padding:14px 24px 16px}
+@media (max-width:560px){.pbody{grid-template-columns:minmax(0,1fr)}}
+.gauge text{font-family:var(--display);font-weight:800}
+.band{display:inline-block;font:700 12px var(--mono);letter-spacing:.04em;padding:5px 14px;border-radius:9999px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+dt{color:var(--muted)} dd{margin:0;font-weight:600}
+ul.reasons{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+ul.reasons li{background:var(--lowest);border-radius:14px;padding:8px 12px}
+ul.reasons li::before{content:"✓";color:var(--green);font-weight:800;margin-right:9px}
+.weak{color:var(--muted);font-size:13px;margin-top:10px}
+#curve{width:100%;height:auto;display:block;margin-top:6px}
+.code{font-family:var(--mono);font-size:15px;color:var(--navy);letter-spacing:.05em;font-weight:700}
+.pfoot{border-top:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(8,11,16,.45)}
+/* tables */
+.tbl{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 6px;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px}
+td{background:var(--lowest)} td:first-child{border-radius:14px 0 0 14px} td:last-child{border-radius:0 14px 14px 0}
+th{font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:2px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{background:var(--tc);color:var(--on-tc);font-weight:700}
+tr.no td{color:var(--outline)}
+.chip{font:700 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:9999px;white-space:nowrap;background:var(--high)}
+.chip.ok{color:var(--green)} .chip.x{color:var(--outline)}
+.save{margin-top:10px;font-size:14.5px;color:var(--muted)}
+.save b{color:var(--green)}
+.verify{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.5fr) auto;gap:10px;align-items:end}
+@media (max-width:560px){.verify{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.verify label{display:flex;flex-direction:column;gap:6px;font:700 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:0}
+.verify input{width:100%;font:500 14px var(--body);text-transform:none;letter-spacing:0}
+button{font:600 14px var(--body);letter-spacing:-.01em;background:var(--navy);color:var(--on-primary);border:0;border-radius:9999px;padding:11px 22px;min-height:44px;cursor:pointer;transition:filter .15s}
+button:hover{filter:brightness(1.08)}
+#vres{margin-top:12px;padding:12px 16px;border-radius:16px;font-weight:600}
+#vres.good{background:var(--tc);color:var(--on-tc)}
+#vres.bad{background:rgba(242,139,130,.16);color:var(--red)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.seg{display:inline-flex;gap:4px;background:rgba(35,44,61,.88);border:1px solid var(--line);border-radius:9999px;padding:5px}
+.seg button{background:transparent;color:var(--muted);padding:8px 16px;min-height:36px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--sc);color:var(--ink)}
+.sat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.sat div{background:var(--lowest);border-radius:16px;padding:14px}
+.sat b{display:block;font:700 22px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sat span{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bar{display:grid;grid-template-columns:minmax(0,11rem) 1fr 2.6rem;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.bar i{display:block;height:10px;border-radius:9999px;background:var(--navy)}
+.bar em{font:700 12px var(--mono);font-style:normal;color:var(--muted);text-align:right}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font:500 11px var(--mono);color:var(--muted);margin-top:4px}
+.leg i{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:0}
+.foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.err{color:var(--red)}
+/* Hindi and Kannada: the mono font has no Indic letters, so labels fall back to the text font without letter spacing */
+html:not([lang="en"]) :is(.label,.sat span,.leg,.verify label,th,.ph small,.chip){font-family:var(--body);letter-spacing:0;text-transform:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="dots" aria-hidden="true"><i style="background:var(--g-blue)"></i><i style="background:var(--g-red)"></i><i style="background:var(--g-yellow)"></i><i style="background:var(--g-green)"></i></span><span><b>KrishiScore</b><small>RVCE · Mandya study</small></span></div>
+    <div class="seg" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">English</button><button type="button" id="lang-hi" aria-pressed="false">हिन्दी</button><button type="button" id="lang-kn" aria-pressed="false">ಕನ್ನಡ</button></div>
+  </div>
+  <header class="hero">
+    <span class="pill-label">Team Stack of 5 · RVCE</span>
+    <h1>Krishi<span class="s">Score</span>.<br><span class="hl" data-t="hero">Credit from space.</span></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="tracks"><span style="--c:var(--g-blue)">Sentinel-2 optical</span><span style="--c:var(--g-red)">Sentinel-1 radar</span><span style="--c:var(--g-yellow)">60 Mandya plots</span><span style="--c:var(--g-green)">Farm Passport</span></div>
+  </header>
+
+  <div class="grid">
+    <div class="stack">
+      <section class="panel">
+        <h2 data-t="h_pick"></h2>
+        <div class="row">
+          <label for="pick" class="label" data-t="plot"></label>
+          <select id="pick"></select>
+        </div>
+        <svg id="map" viewBox="0 0 400 330" role="img" aria-label="Map of sample plots coloured by score"></svg>
+        <div class="legend"><span><i style="background:var(--green)"></i>A ≥ 750</span><span><i style="background:var(--navy)"></i>B 600–749</span><span><i style="background:var(--amber)"></i>C 450–599</span><span><i style="background:var(--red)"></i>D &lt; 450</span></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-t="h_sat"></h2>
+        <div class="sat" id="sat"></div>
+        <p class="note" data-t="sat_note"></p>
+      </section>
+
+      <section class="panel">
+        <h2 data-t="h_verify"></h2>
+        <p class="note" style="margin-top:0" data-t="verify_note"></p>
+        <div class="verify">
+          <label for="vplot"><span data-t="plot"></span><input id="vplot"></label>
+          <label for="vscore"><span data-t="score"></span><input id="vscore" inputmode="numeric"></label>
+          <label for="vcode"><span data-t="code"></span><input id="vcode" style="font-family:var(--mono)"></label>
+          <button id="vbtn" type="button" data-t="verify"></button>
+        </div>
+        <div id="vres" hidden></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="passport" aria-live="polite">
+        <div class="ph"><div><strong>KrishiScore</strong><br><small data-t="passport"></small></div><div id="pid" class="code" style="color:#fff"></div></div>
+        <div class="pbody">
+          <div>
+            <svg class="gauge" id="gauge" viewBox="0 0 220 130" role="img" aria-label="Score gauge"></svg>
+            <div style="text-align:center;margin-top:4px"><span class="band" id="band"></span></div>
+            <p class="note" id="bandtext" style="text-align:center"></p>
+          </div>
+          <div style="min-width:0">
+            <div class="label" data-t="why"></div>
+            <ul class="reasons" id="reasons"></ul>
+            <p class="weak" id="weak"></p>
+            <dl id="facts"></dl>
+          </div>
+        </div>
+        <div style="padding:0 18px 6px">
+          <div class="label" data-t="curve"></div>
+          <svg id="curve" viewBox="0 0 640 170" role="img" aria-label="NDVI curve"></svg>
+          <div class="leg"><span><i style="background:var(--green);height:3px;vertical-align:3px"></i><span data-t="leg_curve"></span></span><span><i style="background:var(--amber)"></i><span data-t="leg_radar"></span></span><span><i style="background:var(--red);border-radius:50%"></i><span data-t="leg_peak"></span></span></div>
+        </div>
+        <div class="pfoot"><span class="label" data-t="code"></span><span class="code" id="code"></span></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-t="h_loan"></h2>
+        <div class="row"><label for="amt" class="label" data-t="amount"></label><input id="amt" type="number" min="5000" step="5000" value="150000" style="width:150px"></div>
+        <div class="tbl" style="margin-top:10px"><table><thead><tr><th data-t="option"></th><th class="num" data-t="rate"></th><th class="num" data-t="interest"></th><th data-t="eligible"></th></tr></thead><tbody id="loans"></tbody></table></div>
+        <p class="save" id="save"></p>
+        <p class="note" data-t="loan_note"></p>
+      </section>
+
+      <section class="panel">
+        <h2 data-t="h_how"></h2>
+        <div id="weights"></div>
+        <p class="note" data-t="how_note"></p>
+      </section>
+    </div>
+  </div>
+  <p class="note foot" data-t="footer"></p>
+  <p id="loaderr" class="err" hidden></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const BANDCOL = {A:"var(--green)",B:"var(--navy)",C:"var(--amber)",D:"var(--red)"};
+const ORDER = {A:0,B:1,C:2,D:3};
+const T = {
+ en:{sub:"Satellite-verified credit for small land holder farmers. Pick any of the 60 study plots in Mandya, Karnataka to see its Farm Passport, best loan and lender check.", hero:"Credit from space.",
+  h_pick:"Pick a farm", plot:"Plot", h_sat:"What the satellites saw", h_verify:"Lender check: is this passport genuine?",
+  verify_note:"The code is made from the plot, score and date (SHA-256). Change any of them and it no longer matches.",
+  score:"Score", code:"Verification code", verify:"Verify", passport:"Farm Passport", why:"Why this score",
+  curve:"Crop-health history (NDVI) · each peak is one crop", leg_curve:"Optical + radar curve", leg_radar:"Cloudy date filled by radar", leg_peak:"Crop detected",
+  h_loan:"Best loan for this farmer", amount:"Loan needed (₹)", option:"Option", rate:"Rate*", interest:"Interest, 1 year", eligible:"Eligible",
+  yes:"Yes", no:"No", loan_note:"*With on-time repayment. Kisan Credit Card terms are official (PIB, 2025: 7%, 4% effective with prompt repayment, up to ₹3 lakh). Other rates are sample values.",
+  h_how:"How the score is built", how_note:"Each farm is ranked against its own district on ten features. Score = 300 + 6 × Σ(weight × percentile).",
+  weakest:"Area to improve", loc:"Location", hist:"History", yrs:"crop years", cpy:"Crops a year", seasons:"Crops detected",
+  best:(o,s)=>`Best option: <b>${o}</b>, saving <b>${s}</b> a year compared with a moneylender.`,
+  ok:(p,s)=>`Genuine: ${p} scored ${s}.`, bad:"Does not match: the score or code has been changed.",
+  s_opt:"clear optical readings", s_rad:"radar readings (see through clouds)", s_cov:"monsoon coverage, optical → with radar", s_r2:"radar-to-NDVI accuracy on unseen farms (R²)",
+  sat_note:"Sentinel-2 cannot see through monsoon clouds; Sentinel-1 radar can. A model trained on dates when both saw the farm fills the cloudy dates.",
+  footer:"KrishiScore prototype · Team Stack of 5, RV College of Engineering · Experiential Learning, Space Technologies. Scores are a research prototype, not a lending decision.",
+  F:{crops_per_year:"Crops per year",productivity:"Productivity",consistency:"Consistency",drought_resilience:"Drought resilience",peer_benchmark:"Compared with neighbours",dry_season_green:"Dry-season greenness",fallow_share:"Fallow years",trend:"Trend",peak_ndvi:"Peak crop health",flood_exposure:"Flood exposure"},
+  BAND:{A:"Strong record: eligible for the full KCC limit",B:"Standard: KCC loan with normal checks",C:"Building record: smaller first loan, then step up",D:"Advisory first: group (JLG) loan or support scheme"}},
+ kn:{sub:"ಸಣ್ಣ ಹಿಡುವಳಿ ರೈತರಿಗೆ ಉಪಗ್ರಹ-ಪರಿಶೀಲಿತ ಸಾಲ. ಮಂಡ್ಯದ 60 ಅಧ್ಯಯನ ಜಮೀನುಗಳಲ್ಲಿ ಯಾವುದನ್ನಾದರೂ ಆಯ್ಕೆಮಾಡಿ.", hero:"ಬಾಹ್ಯಾಕಾಶದಿಂದ ಸಾಲ.",
+  h_pick:"ಜಮೀನು ಆಯ್ಕೆಮಾಡಿ", plot:"ಜಮೀನು", h_sat:"ಉಪಗ್ರಹಗಳು ಕಂಡದ್ದು", h_verify:"ಸಾಲದಾತರ ಪರಿಶೀಲನೆ: ಈ ಪಾಸ್‌ಪೋರ್ಟ್ ನಿಜವೇ?",
+  verify_note:"ಈ ಸಂಕೇತವನ್ನು ಜಮೀನು, ಅಂಕ ಮತ್ತು ದಿನಾಂಕದಿಂದ ತಯಾರಿಸಲಾಗಿದೆ (SHA-256). ಯಾವುದನ್ನು ಬದಲಿಸಿದರೂ ಅದು ಹೊಂದುವುದಿಲ್ಲ.",
+  score:"ಅಂಕ", code:"ಪರಿಶೀಲನಾ ಸಂಕೇತ", verify:"ಪರಿಶೀಲಿಸಿ", passport:"ಜಮೀನು ಪಾಸ್‌ಪೋರ್ಟ್", why:"ಈ ಅಂಕ ಏಕೆ",
+  curve:"ಬೆಳೆ ಆರೋಗ್ಯದ ಇತಿಹಾಸ (NDVI) · ಪ್ರತಿ ಶಿಖರ ಒಂದು ಬೆಳೆ", leg_curve:"ಆಪ್ಟಿಕಲ್ + ರೇಡಾರ್ ರೇಖೆ", leg_radar:"ಮೋಡದ ದಿನ, ರೇಡಾರ್‌ನಿಂದ ತುಂಬಿದೆ", leg_peak:"ಗುರುತಿಸಿದ ಬೆಳೆ",
+  h_loan:"ಈ ರೈತರಿಗೆ ಉತ್ತಮ ಸಾಲ", amount:"ಬೇಕಾದ ಸಾಲ (₹)", option:"ಆಯ್ಕೆ", rate:"ಬಡ್ಡಿ ದರ*", interest:"ಒಂದು ವರ್ಷದ ಬಡ್ಡಿ", eligible:"ಅರ್ಹತೆ",
+  yes:"ಹೌದು", no:"ಇಲ್ಲ", loan_note:"*ಸಮಯಕ್ಕೆ ಮರುಪಾವತಿ ಮಾಡಿದರೆ. ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ದರಗಳು ಅಧಿಕೃತ (PIB, 2025). ಇತರ ದರಗಳು ಮಾದರಿ ಮೌಲ್ಯಗಳು.",
+  h_how:"ಅಂಕವನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ", how_note:"ಪ್ರತಿ ಜಮೀನನ್ನು ಅದೇ ಜಿಲ್ಲೆಯ ಇತರ ಜಮೀನುಗಳೊಂದಿಗೆ ಹತ್ತು ಅಂಶಗಳಲ್ಲಿ ಹೋಲಿಸಲಾಗುತ್ತದೆ.",
+  weakest:"ಸುಧಾರಿಸಬೇಕಾದ ಅಂಶ", loc:"ಸ್ಥಳ", hist:"ಇತಿಹಾಸ", yrs:"ಬೆಳೆ ವರ್ಷಗಳು", cpy:"ವರ್ಷಕ್ಕೆ ಬೆಳೆಗಳು", seasons:"ಗುರುತಿಸಿದ ಬೆಳೆಗಳು",
+  best:(o,s)=>`ಉತ್ತಮ ಆಯ್ಕೆ: <b>${o}</b>. ಲೇವಾದೇವಿಗಾರರಿಗೆ ಹೋಲಿಸಿದರೆ ವರ್ಷಕ್ಕೆ <b>${s}</b> ಉಳಿತಾಯ.`,
+  ok:(p,s)=>`ನಿಜ: ${p} ಜಮೀನಿನ ಅಂಕ ${s}.`, bad:"ಹೊಂದುವುದಿಲ್ಲ: ಅಂಕ ಅಥವಾ ಸಂಕೇತ ಬದಲಾಗಿದೆ.",
+  s_opt:"ಸ್ಪಷ್ಟ ಆಪ್ಟಿಕಲ್ ಚಿತ್ರಗಳು", s_rad:"ರೇಡಾರ್ ಓದುವಿಕೆಗಳು (ಮೋಡದ ಮೂಲಕ)", s_cov:"ಮಳೆಗಾಲದ ವ್ಯಾಪ್ತಿ, ಆಪ್ಟಿಕಲ್ → ರೇಡಾರ್ ಸಹಿತ", s_r2:"ಹೊಸ ಜಮೀನುಗಳಲ್ಲಿ ರೇಡಾರ್-NDVI ನಿಖರತೆ (R²)",
+  sat_note:"ಸೆಂಟಿನೆಲ್-2 ಮಳೆಗಾಲದ ಮೋಡಗಳ ಮೂಲಕ ನೋಡಲಾರದು; ಸೆಂಟಿನೆಲ್-1 ರೇಡಾರ್ ನೋಡಬಲ್ಲದು.",
+  footer:"KrishiScore ಮಾದರಿ · ತಂಡ Stack of 5, ಆರ್.ವಿ. ಇಂಜಿನಿಯರಿಂಗ್ ಕಾಲೇಜು. ಇದು ಸಂಶೋಧನಾ ಮಾದರಿ, ಸಾಲದ ನಿರ್ಧಾರವಲ್ಲ.",
+  F:{crops_per_year:"ವರ್ಷಕ್ಕೆ ಬೆಳೆಗಳು",productivity:"ಉತ್ಪಾದಕತೆ",consistency:"ಸ್ಥಿರತೆ",drought_resilience:"ಬರ ಸಹಿಷ್ಣುತೆ",peer_benchmark:"ನೆರೆಯವರೊಂದಿಗೆ ಹೋಲಿಕೆ",dry_season_green:"ಬೇಸಿಗೆಯ ಹಸಿರು",fallow_share:"ಪಾಳು ವರ್ಷಗಳು",trend:"ಪ್ರವೃತ್ತಿ",peak_ndvi:"ಗರಿಷ್ಠ ಬೆಳೆ ಆರೋಗ್ಯ",flood_exposure:"ಪ್ರವಾಹದ ಅಪಾಯ"},
+  BAND:{A:"ಉತ್ತಮ ದಾಖಲೆ: ಪೂರ್ಣ ಕೆಸಿಸಿ ಮಿತಿಗೆ ಅರ್ಹ",B:"ಸಾಮಾನ್ಯ: ಸಾಮಾನ್ಯ ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಕೆಸಿಸಿ ಸಾಲ",C:"ದಾಖಲೆ ಬೆಳೆಯುತ್ತಿದೆ: ಮೊದಲು ಸಣ್ಣ ಸಾಲ, ನಂತರ ಹೆಚ್ಚಳ",D:"ಮೊದಲು ಸಲಹೆ: ಗುಂಪು (ಜೆಎಲ್‌ಜಿ) ಸಾಲ ಅಥವಾ ಬೆಂಬಲ ಯೋಜನೆ"}},
+ hi:{sub:"छोटे भूमिधारक किसानों के लिए सैटेलाइट से जाँचा गया क्रेडिट। मंड्या, कर्नाटक के 60 अध्ययन खेतों में से कोई भी चुनें और उसका खेत पासपोर्ट, सबसे अच्छा लोन और लोन देने वाले की जाँच देखें।", hero:"अंतरिक्ष से क्रेडिट।",
+  h_pick:"खेत चुनें", plot:"खेत", h_sat:"सैटेलाइट ने क्या देखा", h_verify:"लोन देने वाले की जाँच: क्या यह पासपोर्ट असली है?",
+  verify_note:"यह कोड खेत, स्कोर और तारीख से बनाया गया है (SHA-256)। इनमें से कुछ भी बदलें तो कोड मेल नहीं खाएगा।",
+  score:"स्कोर", code:"सत्यापन कोड", verify:"जाँचें", passport:"खेत पासपोर्ट", why:"यह स्कोर क्यों",
+  curve:"फसल की सेहत का इतिहास (NDVI) · हर शिखर एक फसल है", leg_curve:"ऑप्टिकल + रडार रेखा", leg_radar:"बादल वाला दिन, रडार से भरा गया", leg_peak:"पहचानी गई फसल",
+  h_loan:"इस किसान के लिए सबसे अच्छा लोन", amount:"ज़रूरी लोन (₹)", option:"विकल्प", rate:"ब्याज दर*", interest:"एक साल का ब्याज", eligible:"पात्रता",
+  yes:"हाँ", no:"नहीं", loan_note:"*समय पर चुकाने पर। किसान क्रेडिट कार्ड की शर्तें आधिकारिक हैं (PIB, 2025: 7%, समय पर चुकाने पर 4%, ₹3 लाख तक)। बाकी दरें उदाहरण हैं।",
+  h_how:"स्कोर कैसे बनता है", how_note:"हर खेत की तुलना उसी ज़िले के खेतों से दस बातों पर की जाती है। स्कोर = 300 + 6 × Σ(वज़न × पर्सेंटाइल)।",
+  weakest:"सुधार की ज़रूरत", loc:"स्थान", hist:"इतिहास", yrs:"फसल वर्ष", cpy:"हर साल फसलें", seasons:"पहचानी गई फसलें",
+  best:(o,s)=>`सबसे अच्छा विकल्प: <b>${o}</b>, साहूकार की तुलना में हर साल <b>${s}</b> की बचत।`,
+  ok:(p,s)=>`असली: खेत ${p} का स्कोर ${s}।`, bad:"मेल नहीं खाता: स्कोर या कोड बदला गया है।",
+  s_opt:"साफ़ ऑप्टिकल तस्वीरें", s_rad:"रडार रीडिंग (बादलों के पार)", s_cov:"मानसून कवरेज, ऑप्टिकल → रडार के साथ", s_r2:"नए खेतों पर रडार-NDVI सटीकता (R²)",
+  sat_note:"सेंटिनल-2 मानसून के बादलों के पार नहीं देख सकता; सेंटिनल-1 रडार देख सकता है। जिन दिनों दोनों ने खेत देखा, उन पर सीखा मॉडल बादल वाले दिनों को भरता है।",
+  footer:"KrishiScore प्रोटोटाइप · टीम Stack of 5, आर.वी. कॉलेज ऑफ़ इंजीनियरिंग · एक्सपीरिएंशियल लर्निंग, स्पेस टेक्नोलॉजी। यह शोध प्रोटोटाइप है, लोन का फ़ैसला नहीं।",
+  F:{crops_per_year:"हर साल फसलें",productivity:"उत्पादकता",consistency:"स्थिरता",drought_resilience:"सूखे में टिकाऊपन",peer_benchmark:"पड़ोसी खेतों से तुलना",dry_season_green:"सूखे मौसम में हरियाली",fallow_share:"खाली छोड़े गए साल",trend:"रुझान",peak_ndvi:"फसल की सबसे अच्छी सेहत",flood_exposure:"बाढ़ का खतरा"},
+  BAND:{A:"मज़बूत रिकॉर्ड: पूरी केसीसी सीमा के लिए पात्र",B:"सामान्य: सामान्य जाँच के साथ केसीसी लोन",C:"रिकॉर्ड बन रहा है: पहले छोटा लोन, फिर बढ़ाएँ",D:"पहले सलाह: समूह (जेएलजी) लोन या सहायता योजना"}}
+};
+const REASON_KN = [[/^Grows ([\d.]+) crops a year on average$/, m=>`ಸರಾಸರಿ ವರ್ಷಕ್ಕೆ ${m[1]} ಬೆಳೆಗಳು`],
+ [/^High crop productivity/, ()=>"ಜಿಲ್ಲೆಯಲ್ಲಿ ಹೆಚ್ಚಿನ ಬೆಳೆ ಉತ್ಪಾದಕತೆ"], [/^Steady harvests/, ()=>"ಸ್ಥಿರ ಫಸಲು, ವರ್ಷದಿಂದ ವರ್ಷಕ್ಕೆ ಕಡಿಮೆ ಏರಿಳಿತ"],
+ [/^Held up well/, ()=>"ಕಡಿಮೆ ಮಳೆಯ ವರ್ಷಗಳಲ್ಲೂ ಉತ್ತಮ ಬೆಳೆ"], [/^Out-performs/, ()=>"ಸುತ್ತಮುತ್ತಲಿನ ಜಮೀನುಗಳಿಗಿಂತ ಉತ್ತಮ"],
+ [/^Green in dry season/, ()=>"ಬೇಸಿಗೆಯಲ್ಲೂ ಹಸಿರು (ನೀರಾವರಿ ಇರಬಹುದು)"], [/^Rarely left fallow/, ()=>"ಇಡೀ ವರ್ಷ ಪಾಳು ಬಿಡುವುದು ಅಪರೂಪ"],
+ [/^Productivity improving/, ()=>"ವರ್ಷಗಳಿಂದ ಉತ್ಪಾದಕತೆ ಹೆಚ್ಚುತ್ತಿದೆ"], [/^Healthy crops/, ()=>"ಗರಿಷ್ಠ ಬೆಳವಣಿಗೆಯಲ್ಲಿ ಆರೋಗ್ಯಕರ ಬೆಳೆ"],
+ [/^Low flood exposure/, ()=>"ಪ್ರವಾಹದ ಅಪಾಯ ಕಡಿಮೆ"]];
+const REASON_HI = [[/^Grows ([\d.]+) crops a year on average$/, m=>`औसतन हर साल ${m[1]} फसलें`],
+ [/^High crop productivity/, ()=>"ज़िले में ज़्यादा फसल उत्पादकता"], [/^Steady harvests/, ()=>"स्थिर पैदावार, साल-दर-साल कम उतार-चढ़ाव"],
+ [/^Held up well/, ()=>"सबसे सूखे मानसून में भी अच्छी फसल"], [/^Out-performs/, ()=>"आसपास के खेतों से बेहतर"],
+ [/^Green in dry season/, ()=>"सूखे मौसम में भी हरा (शायद सिंचाई है)"], [/^Rarely left fallow/, ()=>"शायद ही कभी पूरे साल खाली छोड़ा"],
+ [/^Productivity improving/, ()=>"सालों के साथ उत्पादकता बढ़ रही है"], [/^Healthy crops/, ()=>"सबसे अधिक बढ़त के समय स्वस्थ फसल"],
+ [/^Low flood exposure/, ()=>"बाढ़ का खतरा कम"]];
+const LENDER_HI = {"Kisan Credit Card":"किसान क्रेडिट कार्ड फसल लोन","Bank agricultural term loan":"बैंक कृषि टर्म लोन","NBFC agri loan":"एनबीएफसी कृषि लोन","Microfinance group":"माइक्रोफ़ाइनेंस समूह (जेएलजी) लोन","Informal moneylender":"साहूकार (तुलना के लिए)"};
+const WEIGHTS = {crops_per_year:15,productivity:15,consistency:15,drought_resilience:15,peer_benchmark:10,dry_season_green:10,fallow_share:5,trend:5,peak_ndvi:5,flood_exposure:5};
+const LENDER_KN = {"Kisan Credit Card":"ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಬೆಳೆ ಸಾಲ","Bank agricultural term loan":"ಬ್ಯಾಂಕ್ ಕೃಷಿ ಅವಧಿ ಸಾಲ","NBFC agri loan":"ಎನ್‌ಬಿಎಫ್‌ಸಿ ಕೃಷಿ ಸಾಲ","Microfinance group":"ಕಿರುಹಣಕಾಸು ಗುಂಪು (ಜೆಎಲ್‌ಜಿ) ಸಾಲ","Informal moneylender":"ಖಾಸಗಿ ಲೇವಾದೇವಿಗಾರ (ಹೋಲಿಕೆಗೆ)"};
+let L = "en", D, cur;
+try { const sv = localStorage.getItem("ks_lang"); if (sv === "kn" || sv === "hi") L = sv; } catch(e) {}
+const t = k => T[L][k];
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const reasonText = r => { if (L === "en") return r; for (const [re, f] of (L === "hi" ? REASON_HI : REASON_KN)) { const m = r.match(re); if (m) return f(m); } return r; };
+const lenderName = o => { if (L === "en") return o.split(" (")[0]; const M = L === "hi" ? LENDER_HI : LENDER_KN; for (const k in M) if (o.startsWith(k)) return M[k]; return o; };
+
+async function sha10(s){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,10).toUpperCase();
+}
+
+function applyLang(){
+  document.documentElement.lang = L;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  $("lang-en").setAttribute("aria-pressed", L === "en"); $("lang-hi").setAttribute("aria-pressed", L === "hi"); $("lang-kn").setAttribute("aria-pressed", L === "kn");
+  if (D) { drawSat(); drawWeights(); show(cur ? cur.id : D.summary.fused?.example_plot || D.plots[0].id); }
+}
+function setLang(x){ L = x; try { localStorage.setItem("ks_lang", x); } catch(e) {} applyLang(); }
+
+function drawMap(){
+  const ps = D.plots, xs = ps.map(p=>p.lon), ys = ps.map(p=>p.lat);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const W=400,H=330,pad=22;
+  const sx = v => pad + (v-x0)/(x1-x0||1)*(W-2*pad), sy = v => H-pad - (v-y0)/(y1-y0||1)*(H-2*pad);
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="22" fill="var(--tint)"/>`;
+  s += `<text x="${W-10}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--muted)">Mandya · ${x0.toFixed(2)}° to ${x1.toFixed(2)}° E</text>`;
+  for(const p of ps) s += `<circle data-id="${p.id}" cx="${sx(p.lon).toFixed(1)}" cy="${sy(p.lat).toFixed(1)}" r="7" fill="${BANDCOL[p.band]}" stroke="var(--bg)" stroke-width="2"><title>${p.id}: ${p.score}</title></circle>`;
+  s += `<circle id="sel" r="12" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  $("map").innerHTML = s;
+  $("map").querySelectorAll("circle[data-id]").forEach(c=>c.addEventListener("click",()=>show(c.dataset.id)));
+  window._sx=sx; window._sy=sy;
+}
+
+function drawSat(){
+  const s = D.summary, m = s.radar_to_ndvi_model || {};
+  const pc = x => x == null ? "–" : Math.round(x*100) + "%";
+  $("sat").innerHTML = `<div><b>${(s.optical_readings||0).toLocaleString("en-IN")}</b><span>${t("s_opt")}</span></div>
+    <div><b>${(s.radar_readings||0).toLocaleString("en-IN")}</b><span>${t("s_rad")}</span></div>
+    <div><b>${pc(s.coverage_jun_sep_optical)} → ${pc(s.coverage_jun_sep_fused)}</b><span>${t("s_cov")}</span></div>
+    <div><b>${m.r2_cv ?? "–"}</b><span>${t("s_r2")}</span></div>`;
+}
+
+function drawWeights(){
+  $("weights").innerHTML = Object.entries(WEIGHTS).map(([k,w]) =>
+    `<div class="bar"><span>${t("F")[k]}</span><i style="width:${w/15*100}%"></i><em>${w}%</em></div>`).join("");
+}
+
+function drawGauge(score, band){
+  const cx=110, cy=112, r=88, frac=(score-300)/600;
+  const a=Math.PI*(1-frac), ex=cx+r*Math.cos(a), ey=cy-r*Math.sin(a);
+  $("gauge").innerHTML =
+    `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="var(--track)" stroke-width="16" stroke-linecap="round"/>`+
+    `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${BANDCOL[band]}" stroke-width="16" stroke-linecap="round"/>`+
+    `<text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="44" font-weight="700" fill="var(--ink)">${score}</text>`+
+    `<text x="${cx-r}" y="${cy+16}" text-anchor="middle" font-size="11" fill="var(--muted)">300</text>`+
+    `<text x="${cx+r}" y="${cy+16}" text-anchor="middle" font-size="11" fill="var(--muted)">900</text>`;
+}
+
+function drawCurve(p){
+  const W=640,H=170,Lm=34,R=8,Tm=8,B=24, n=p.ndvi.length, t0=new Date(p.t0);
+  const day = d => (new Date(d)-t0)/864e5, span=(n-1)*10;
+  const sx = d => Lm + d/span*(W-Lm-R), sy = v => Tm + (1-(v+0.1)/1.1)*(H-Tm-B);
+  const at = d => { const i = Math.max(0, Math.min(n-1, Math.round(day(d)/10))); return p.ndvi[i]; };
+  let s="";
+  for(const v of [0,0.4,0.8]) s+=`<line x1="${Lm}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${Lm-6}" y="${sy(v)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v.toFixed(1)}</text>`;
+  for(let y=t0.getFullYear()+1; ; y++){ const d=day(`${y}-01-01`); if(d>span) break;
+    s+=`<text x="${sx(d)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${y}</text>`; }
+  s+=`<polyline points="${p.ndvi.map((v,i)=>`${sx(i*10).toFixed(1)},${sy(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
+  for(const d of (p.radar_dates||[])) s+=`<rect x="${(sx(day(d))-2.5).toFixed(1)}" y="${(sy(at(d))-2.5).toFixed(1)}" width="5" height="5" fill="var(--amber)"/>`;
+  for(const [d,v] of p.peaks) s+=`<circle cx="${sx(day(d)).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="3.6" fill="var(--red)"/>`;
+  $("curve").innerHTML = s;
+}
+
+function loans(){
+  if(!cur) return;
+  const amt = Math.max(0, +$("amt").value || 0);
+  const rows = D.lenders.map(Lx=>({...Lx, ok: ORDER[cur.band] <= ORDER[Lx.min_band] && amt <= Lx.max_amount, cost: amt*Lx.rate_on_time/100}))
+    .sort((a,b)=> (b.ok-a.ok) || (a.cost-b.cost));
+  const best = rows.find(r=>r.ok), ml = rows.find(r=>r.option.startsWith("Informal"));
+  $("loans").innerHTML = rows.map(r=>`<tr class="${r===best?'best':(r.ok?'':'no')}"><td>${lenderName(r.option)}</td><td class="num">${r.rate_on_time}%</td><td class="num">${inr(r.cost)}</td><td>${r.ok?`<span class="chip ok">${t("yes")}</span>`:`<span class="chip x">${t("no")}</span>`}</td></tr>`).join("");
+  $("save").innerHTML = best && ml ? t("best")(lenderName(best.option), inr(ml.cost-best.cost)) : "";
+}
+
+function show(id){
+  cur = D.plots.find(p=>p.id===id) || D.plots[0];
+  $("pick").value = cur.id;
+  $("pid").textContent = `${cur.id} · Mandya`;
+  drawGauge(cur.score, cur.band);
+  $("band").textContent = ({en:"Band ",kn:"ಶ್ರೇಣಿ ",hi:"श्रेणी "})[L] + cur.band; $("band").style.background = BANDCOL[cur.band]; $("band").style.color = "var(--lowest)";
+  $("bandtext").textContent = t("BAND")[cur.band];
+  $("reasons").innerHTML = cur.reasons.map(r=>`<li>${reasonText(r)}</li>`).join("");
+  $("weak").textContent = t("weakest") + ": " + (t("F")[cur.weakest] || cur.weakest);
+  $("facts").innerHTML = `<dt>${t("loc")}</dt><dd>${cur.lat.toFixed(4)}, ${cur.lon.toFixed(4)}</dd><dt>${t("hist")}</dt><dd>${cur.years} ${t("yrs")}</dd><dt>${t("cpy")}</dt><dd>${cur.crops}</dd><dt>${t("seasons")}</dt><dd>${cur.peaks.length}</dd>`;
+  $("code").textContent = cur.code;
+  drawCurve(cur);
+  const sel = $("sel"); if(sel){ sel.setAttribute("cx", window._sx(cur.lon)); sel.setAttribute("cy", window._sy(cur.lat)); }
+  $("vplot").value = cur.id; $("vscore").value = cur.score; $("vcode").value = cur.code; $("vres").hidden = true;
+  loans();
+}
+
+async function verify(){
+  const pid=$("vplot").value.trim(), sc=$("vscore").value.trim(), code=$("vcode").value.trim().toUpperCase();
+  const r=$("vres"); r.hidden=false;
+  try{
+    const ok = (await sha10(`KrishiScore|${pid}|${sc}|${D.end || "2026-10-31"}`)) === code;
+    r.className = ok ? "good" : "bad"; r.textContent = ok ? t("ok")(pid, sc) : t("bad");
+  }catch(e){ r.className="bad"; r.textContent="This browser cannot compute the check here."; }
+}
+
+$("lang-en").addEventListener("click", ()=>setLang("en"));
+$("lang-kn").addEventListener("click", ()=>setLang("kn"));
+$("lang-hi").addEventListener("click", ()=>setLang("hi"));
+$("pick").addEventListener("change", e=>show(e.target.value));
+$("amt").addEventListener("input", loans);
+$("vbtn").addEventListener("click", verify);
+applyLang();
+fetch("app_data.json").then(r=>r.json()).then(d=>{
+  D=d;
+  const ps=[...D.plots].sort((a,b)=>a.id.localeCompare(b.id));
+  $("pick").innerHTML = ps.map(p=>`<option value="${p.id}">${p.id} · ${p.score} (${p.band})</option>`).join("");
+  drawMap(); applyLang();
+}).catch(()=>{ const e=$("loaderr"); e.hidden=false; e.textContent="The farm data didn't load. Refresh the page to try again."; });
+</script>
+</body>
+</html>
