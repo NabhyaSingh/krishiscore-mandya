@@ -212,7 +212,7 @@ const T = {
   curve:"Crop-health history (NDVI) · each peak is one crop", leg_curve:"Optical + radar curve", leg_radar:"Cloudy date filled by radar", leg_peak:"Crop detected",
   h_loan:"Best loan for this farmer", amount:"Loan needed (₹)", option:"Option", rate:"Rate*", interest:"Interest, 1 year", eligible:"Eligible",
   yes:"Yes", no:"No", loan_note:"*With on-time repayment. Kisan Credit Card terms are official (PIB, 2025: 7%, 4% effective with prompt repayment, up to ₹3 lakh). Other rates are sample values.",
-  h_how:"How the score is built", how_note:"Each farm is ranked against its own district on ten features. Score = 300 + 6 × Σ(weight × percentile).",
+  h_how:"How the score is built", how_note:"Each farm is ranked against its own district on ten features. Score = 300 + 6 × Σ(weight × percentile). Weights come from two bank officers' ratings (ICICI and HDFC).",
   weakest:"Area to improve", loc:"Location", hist:"History", yrs:"crop years", cpy:"Crops a year", seasons:"Crops detected",
   best:(o,s)=>`Best option: <b>${o}</b>, saving <b>${s}</b> a year compared with a moneylender.`,
   ok:(p,s)=>`Genuine: ${p} scored ${s}.`, bad:"Does not match: the score or code has been changed.",
@@ -228,7 +228,7 @@ const T = {
   curve:"ಬೆಳೆ ಆರೋಗ್ಯದ ಇತಿಹಾಸ (NDVI) · ಪ್ರತಿ ಶಿಖರ ಒಂದು ಬೆಳೆ", leg_curve:"ಆಪ್ಟಿಕಲ್ + ರೇಡಾರ್ ರೇಖೆ", leg_radar:"ಮೋಡದ ದಿನ, ರೇಡಾರ್‌ನಿಂದ ತುಂಬಿದೆ", leg_peak:"ಗುರುತಿಸಿದ ಬೆಳೆ",
   h_loan:"ಈ ರೈತರಿಗೆ ಉತ್ತಮ ಸಾಲ", amount:"ಬೇಕಾದ ಸಾಲ (₹)", option:"ಆಯ್ಕೆ", rate:"ಬಡ್ಡಿ ದರ*", interest:"ಒಂದು ವರ್ಷದ ಬಡ್ಡಿ", eligible:"ಅರ್ಹತೆ",
   yes:"ಹೌದು", no:"ಇಲ್ಲ", loan_note:"*ಸಮಯಕ್ಕೆ ಮರುಪಾವತಿ ಮಾಡಿದರೆ. ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ದರಗಳು ಅಧಿಕೃತ (PIB, 2025). ಇತರ ದರಗಳು ಮಾದರಿ ಮೌಲ್ಯಗಳು.",
-  h_how:"ಅಂಕವನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ", how_note:"ಪ್ರತಿ ಜಮೀನನ್ನು ಅದೇ ಜಿಲ್ಲೆಯ ಇತರ ಜಮೀನುಗಳೊಂದಿಗೆ ಹತ್ತು ಅಂಶಗಳಲ್ಲಿ ಹೋಲಿಸಲಾಗುತ್ತದೆ.",
+  h_how:"ಅಂಕವನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ", how_note:"ಪ್ರತಿ ಜಮೀನನ್ನು ಅದೇ ಜಿಲ್ಲೆಯ ಇತರ ಜಮೀನುಗಳೊಂದಿಗೆ ಹತ್ತು ಅಂಶಗಳಲ್ಲಿ ಹೋಲಿಸಲಾಗುತ್ತದೆ. ತೂಕಗಳನ್ನು ಇಬ್ಬರು ಬ್ಯಾಂಕ್ ಅಧಿಕಾರಿಗಳ ರೇಟಿಂಗ್‌ನಿಂದ ಪಡೆಯಲಾಗಿದೆ.",
   weakest:"ಸುಧಾರಿಸಬೇಕಾದ ಅಂಶ", loc:"ಸ್ಥಳ", hist:"ಇತಿಹಾಸ", yrs:"ಬೆಳೆ ವರ್ಷಗಳು", cpy:"ವರ್ಷಕ್ಕೆ ಬೆಳೆಗಳು", seasons:"ಗುರುತಿಸಿದ ಬೆಳೆಗಳು",
   best:(o,s)=>`ಉತ್ತಮ ಆಯ್ಕೆ: <b>${o}</b>. ಲೇವಾದೇವಿಗಾರರಿಗೆ ಹೋಲಿಸಿದರೆ ವರ್ಷಕ್ಕೆ <b>${s}</b> ಉಳಿತಾಯ.`,
   ok:(p,s)=>`ನಿಜ: ${p} ಜಮೀನಿನ ಅಂಕ ${s}.`, bad:"ಹೊಂದುವುದಿಲ್ಲ: ಅಂಕ ಅಥವಾ ಸಂಕೇತ ಬದಲಾಗಿದೆ.",
@@ -244,7 +244,7 @@ const T = {
   curve:"फसल की सेहत का इतिहास (NDVI) · हर शिखर एक फसल है", leg_curve:"ऑप्टिकल + रडार रेखा", leg_radar:"बादल वाला दिन, रडार से भरा गया", leg_peak:"पहचानी गई फसल",
   h_loan:"इस किसान के लिए सबसे अच्छा लोन", amount:"ज़रूरी लोन (₹)", option:"विकल्प", rate:"ब्याज दर*", interest:"एक साल का ब्याज", eligible:"पात्रता",
   yes:"हाँ", no:"नहीं", loan_note:"*समय पर चुकाने पर। किसान क्रेडिट कार्ड की शर्तें आधिकारिक हैं (PIB, 2025: 7%, समय पर चुकाने पर 4%, ₹3 लाख तक)। बाकी दरें उदाहरण हैं।",
-  h_how:"स्कोर कैसे बनता है", how_note:"हर खेत की तुलना उसी ज़िले के खेतों से दस बातों पर की जाती है। स्कोर = 300 + 6 × Σ(वज़न × पर्सेंटाइल)।",
+  h_how:"स्कोर कैसे बनता है", how_note:"हर खेत की तुलना उसी ज़िले के खेतों से दस बातों पर की जाती है। स्कोर = 300 + 6 × Σ(वज़न × पर्सेंटाइल)। वज़न दो बैंक अधिकारियों (ICICI और HDFC) की रेटिंग से लिए गए हैं।",
   weakest:"सुधार की ज़रूरत", loc:"स्थान", hist:"इतिहास", yrs:"फसल वर्ष", cpy:"हर साल फसलें", seasons:"पहचानी गई फसलें",
   best:(o,s)=>`सबसे अच्छा विकल्प: <b>${o}</b>, साहूकार की तुलना में हर साल <b>${s}</b> की बचत।`,
   ok:(p,s)=>`असली: खेत ${p} का स्कोर ${s}।`, bad:"मेल नहीं खाता: स्कोर या कोड बदला गया है।",
@@ -267,7 +267,7 @@ const REASON_HI = [[/^Grows ([\d.]+) crops a year on average$/, m=>`औसतन
  [/^Productivity improving/, ()=>"सालों के साथ उत्पादकता बढ़ रही है"], [/^Healthy crops/, ()=>"सबसे अधिक बढ़त के समय स्वस्थ फसल"],
  [/^Low flood exposure/, ()=>"बाढ़ का खतरा कम"]];
 const LENDER_HI = {"Kisan Credit Card":"किसान क्रेडिट कार्ड फसल लोन","Bank agricultural term loan":"बैंक कृषि टर्म लोन","NBFC agri loan":"एनबीएफसी कृषि लोन","Microfinance group":"माइक्रोफ़ाइनेंस समूह (जेएलजी) लोन","Informal moneylender":"साहूकार (तुलना के लिए)"};
-const WEIGHTS = {crops_per_year:15,productivity:15,consistency:15,drought_resilience:15,peer_benchmark:10,dry_season_green:10,fallow_share:5,trend:5,peak_ndvi:5,flood_exposure:5};
+const WEIGHTS = {crops_per_year:12,productivity:12,drought_resilience:12,trend:12,consistency:9,peer_benchmark:9,fallow_share:9,peak_ndvi:9,flood_exposure:9,dry_season_green:7}; // from two lenders' ratings (ICICI, HDFC)
 const LENDER_KN = {"Kisan Credit Card":"ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಬೆಳೆ ಸಾಲ","Bank agricultural term loan":"ಬ್ಯಾಂಕ್ ಕೃಷಿ ಅವಧಿ ಸಾಲ","NBFC agri loan":"ಎನ್‌ಬಿಎಫ್‌ಸಿ ಕೃಷಿ ಸಾಲ","Microfinance group":"ಕಿರುಹಣಕಾಸು ಗುಂಪು (ಜೆಎಲ್‌ಜಿ) ಸಾಲ","Informal moneylender":"ಖಾಸಗಿ ಲೇವಾದೇವಿಗಾರ (ಹೋಲಿಕೆಗೆ)"};
 let L = "en", D, cur;
 try { const sv = localStorage.getItem("ks_lang"); if (sv === "kn" || sv === "hi") L = sv; } catch(e) {}
@@ -314,7 +314,7 @@ function drawSat(){
 
 function drawWeights(){
   $("weights").innerHTML = Object.entries(WEIGHTS).map(([k,w]) =>
-    `<div class="bar"><span>${t("F")[k]}</span><i style="width:${w/15*100}%"></i><em>${w}%</em></div>`).join("");
+    `<div class="bar"><span>${t("F")[k]}</span><i style="width:${w/12*100}%"></i><em>${w}%</em></div>`).join("");
 }
 
 function drawGauge(score, band){
